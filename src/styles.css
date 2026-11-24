@@ -1,0 +1,116 @@
+/* You can add global styles to this file, and also import other style files */
+/* Tokens de color: tema claro (blanco, gris, rosa) y tema oscuro (negro, blanco, rosa) */
+:root,
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --surface: #f1f1f3;
+  --surface-2: #e6e6ea;
+  --ink: #23252b;
+  --muted: #6b6e78;
+  --line: #e2e2e7;
+  --pink: #ff8bc2;
+  --pink-ink: #1a1a1d;
+  --pink-glow: rgba(255, 110, 175, 0.55);
+  --band: #23252b;
+  --band-ink: #ffffff;
+  --logo-filter: none;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #121214;
+  --surface-2: #1d1d21;
+  --ink: #ffffff;
+  --muted: #a0a3ad;
+  --line: #26262b;
+  --pink: #ff8bc2;
+  --pink-ink: #1a1a1d;
+  --pink-glow: rgba(255, 139, 194, 0.35);
+  --band: #1d1d21;
+  --band-ink: #ffffff;
+  --logo-filter: brightness(0) invert(1);
+  color-scheme: dark;
+}
+
+:root {
+  --pad: clamp(16px, 3vw, 40px);
+  --radius: 28px;
+  --display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--pink-ink);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px var(--pink-glow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -10px var(--pink-glow);
+}

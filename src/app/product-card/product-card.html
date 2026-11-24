@@ -1,0 +1,11 @@
+<a class="card" [routerLink]="['/producto', product().slug]">
+  <div class="card__img">
+    <img [src]="product().gallery[0]" [alt]="product().name" loading="lazy" />
+  </div>
+
+  <div class="card__info">
+    <h3 class="card__nombre">{{ product().name }}</h3>
+    <p class="card__precio">MXN {{ product().price | number:'1.2-2' }}</p>
+    <p class="card__colores">{{ product().variants[0].color }}</p>
+  </div>
+</a>

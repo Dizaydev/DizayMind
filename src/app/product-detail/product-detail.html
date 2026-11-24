@@ -1,0 +1,119 @@
+@if (product(); as p) {
+  <section class="hero">
+    <img
+      class="hero-img"
+      [src]="p.gallery[activeImage()]"
+      [alt]="p.name"
+      (error)="$any($event.target).style.display = 'none'"
+    />
+
+    <div class="mini-bar">
+      <span>{{ p.name }}</span>
+      <span>MXN {{ p.price | number }}</span>
+    </div>
+  
+  @if (p.gallery.length > 1) {
+    <div class="thumbs">
+      @for (img of p.gallery; track img; let i = $index) {
+        <button
+          type="button"
+          class="thumb"
+          [class.active]="i === activeImage()"
+          [attr.aria-label]="'Ver imagen ' + (i + 1)"
+          (click)="activeImage.set(i)"
+        >
+          <img [src]="img" alt="" (error)="$any($event.target).style.display = 'none'" />
+        </button>
+      }
+      <button type="button" class="arrow" aria-label="Anterior" (click)="prev()">‹</button>
+      <button type="button" class="arrow" aria-label="Siguiente" (click)="next()">›</button>
+    </div>
+  }
+  </section>
+
+  <section class="info">
+    <div class="info-main">
+      <h1>{{ p.name }}</h1>
+      <p class="price">MXN {{ p.price | number }}</p>
+
+      <p class="label">Color: <strong>{{ p.variants[colorIdx()].color }}</strong></p>
+      <div class="swatches">
+        @for (v of p.variants; track v.color; let i = $index) {
+          <button
+            type="button"
+            class="swatch"
+            [class.active]="i === colorIdx()"
+            [style.background]="v.hex"
+            [attr.aria-label]="v.color"
+            (click)="colorIdx.set(i)"
+          ></button>
+        }
+      </div>
+
+      <p class="label">Talla</p>
+      <div class="sizes">
+        @for (s of p.sizes; track s) {
+          <button
+            type="button"
+            class="size"
+            [class.active]="s === size()"
+            (click)="size.set(s)"
+          >{{ s }}</button>
+        }
+      </div>
+
+      <h2>Descripción del producto</h2>
+      <p>{{ p.description }}</p>
+
+      <details>
+        <summary>Detalles del producto</summary>
+        <ul>
+          @for (d of p.details; track d) {
+            <li>{{ d }}</li>
+          }
+        </ul>
+      </details>
+      <details>
+        <summary>Materiales y cuidado</summary>
+        <p>{{ p.materials }}</p>
+      </details>
+      <details>
+        <summary>Envíos y devoluciones</summary>
+        <p>Texto de ejemplo: ajústalo a tus condiciones reales.</p>
+      </details>
+    </div>
+
+    <aside class="buy">
+      <button type="button" class="add" [disabled]="!size()" (click)="addToBag()">
+        Añadir a la bolsa
+      </button>
+      @if (!size()) {
+        <p class="hint">Elige una talla para continuar.</p>
+      }
+      @if (added()) {
+        <p class="hint">Añadido (el carrito se conecta después).</p>
+      }
+      <p class="meta">Información de envío: texto de ejemplo, ajústalo a tu tienda.</p>
+    </aside>
+  </section>
+
+  <section class="related">
+    <h2>Quizás te guste</h2>
+    <div class="rail">
+      @for (r of related(); track r.slug) {
+        <a class="card" [routerLink]="['/producto', r.slug]">
+          <div class="card-img">
+            <img [src]="r.gallery[0]" [alt]="r.name" (error)="$any($event.target).style.display = 'none'" />
+          </div>
+          <p class="card-name">{{ r.name }}</p>
+          <p class="card-price">MXN {{ r.price | number }}</p>
+        </a>
+      }
+    </div>
+  </section>
+} @else {
+  <section class="not-found">
+    <h1>Producto no encontrado</h1>
+    <a routerLink="/">Volver al inicio</a>
+  </section>
+}

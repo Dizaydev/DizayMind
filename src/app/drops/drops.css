@@ -1,0 +1,37 @@
+.drops { 
+    padding: 2rem 1.5rem 4rem; 
+    max-width: 1440px; 
+    margin: 0 auto; 
+}
+
+.drop { 
+    margin-bottom: 3rem; 
+}
+
+.drop__head { 
+    display: flex; 
+    align-items: baseline; 
+    gap: 1rem; 
+    border-bottom: 1px solid var(--line); 
+    padding-bottom: .75rem; 
+    margin-bottom: 1.25rem; 
+}
+
+.drop__head span { 
+    opacity: .6; 
+    font-size: .85rem; 
+}
+
+.drop__grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(240px, 280px)); 
+    gap: 1rem; 
+}
+
+.drops h1 { 
+    font-family: var(--display); 
+    font-size: clamp(2rem, 5vw, 3.5rem); 
+    font-weight: 800; 
+    letter-spacing: -0.03em; 
+    margin-bottom: 2rem; 
+}

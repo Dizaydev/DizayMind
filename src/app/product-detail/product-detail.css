@@ -1,0 +1,240 @@
+:host { 
+  display: block; 
+}
+
+.hero {
+  position: relative;
+  height: min(80vh, 760px);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 35%, #e4e2de 0%, #8a8581 100%);
+  overflow: hidden;
+}
+.hero-img { 
+  max-height: 88%; 
+  max-width: 90%; 
+  object-fit: contain; 
+}
+
+.mini-bar {
+  position: absolute; 
+  left: 50%; 
+  bottom: 16px; 
+  transform: translateX(-50%);
+  display: flex; 
+  gap: 1.5rem; 
+  padding: .6rem 1rem;
+  background: rgba(255, 255, 255, .75); 
+  color: #111;
+  border-radius: 4px; 
+  font-size: .85rem; 
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.thumbs { 
+  position: absolute; 
+  right: 24px; 
+  bottom: 16px; 
+  display: flex; 
+  gap: 6px; 
+  align-items: center; 
+}
+
+.thumb { 
+  width: 44px; 
+  height: 44px; 
+  padding: 0; 
+  background: #fff; 
+  border: 2px solid transparent; 
+  cursor: pointer; 
+  overflow: hidden; 
+}
+
+.thumb.active { 
+  border-color: #111; 
+}
+
+.thumb img { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+}
+
+.arrow { 
+  width: 26px; 
+  height: 26px; 
+  border: 0; 
+  border-radius: 50%; 
+  background: rgba(0, 0, 0, .35); 
+  color: #fff; 
+  cursor: pointer; 
+}
+
+.info {
+  display: grid; 
+  grid-template-columns: minmax(0, 1fr) 360px; 
+  gap: 4rem;
+  max-width: 1200px; 
+  margin: 0 auto; 
+  padding: 3rem 1.5rem;
+}
+
+.info-main h1 { 
+  font-size: 1.4rem; 
+  font-weight: 400; 
+  margin: 0 0 .5rem; 
+}
+
+.price { 
+  font-weight: 600; 
+  margin: 0 0 1.5rem; 
+}
+
+.label { 
+  font-size: .85rem; 
+  margin: 1.5rem 0 .5rem; 
+}
+
+.info-main h2 { 
+  font-size: 1rem; 
+  text-transform: uppercase; 
+  margin: 2rem 0 .75rem; 
+}
+
+.swatches, .sizes { 
+  display: flex; 
+  gap: .5rem; 
+  flex-wrap: wrap;
+}
+
+.swatch { 
+  width: 36px; 
+  height: 36px; 
+  border-radius: 50%; 
+  border: 1px solid currentColor; 
+  cursor: pointer; 
+  padding: 0; 
+}
+
+.swatch.active { 
+  outline: 2px solid currentColor; 
+  outline-offset: 3px; 
+}
+
+.size { 
+  min-width: 48px; 
+  padding: .6rem .8rem; 
+  background: transparent; 
+  color: inherit; 
+  border: 1px solid currentColor; 
+  cursor: pointer; 
+}
+
+.size.active { 
+  background: var(--ink); 
+  color: var(--bg); 
+}
+
+details { 
+  border-bottom: 1px solid currentColor; 
+  padding: 1.2rem 0; 
+}
+
+summary { 
+  cursor: pointer; 
+  font-size: 1.05rem; 
+}
+
+.buy { position: sticky; 
+  top: 24px; 
+  align-self: start; 
+}
+
+.add {
+  width: 100%;
+  padding: 1rem;
+  background: var(--pink);
+  color: var(--pink-ink);
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.add:disabled { 
+  opacity: .45; 
+  cursor: not-allowed; 
+}
+
+.hint, .meta { 
+  font-size: .85rem; 
+  margin: .75rem 0 0; 
+}
+
+.related { 
+  padding: 2rem 0 4rem; 
+}
+
+.related h2 { 
+  text-align: center; 
+  text-transform: uppercase; 
+  margin-bottom: 1.5rem; 
+}
+
+.rail { 
+  display: flex; 
+  overflow-x: auto; 
+  scroll-snap-type: x mandatory; 
+}
+
+.card { 
+  flex: 0 0 min(420px, 80vw); 
+  scroll-snap-align: start; 
+  color: inherit; 
+  text-decoration: none; 
+  padding: 0 .5rem; 
+}
+
+.card-img { 
+  aspect-ratio: 3 / 4; 
+  background: rgba(128, 128, 128, .12); 
+  display: grid; place-items: center; 
+}
+
+.card-img img { 
+  max-width: 100%; 
+  max-height: 100%; 
+  object-fit: contain; 
+}
+
+.card-name { 
+  font-size: .85rem; 
+  margin: 1rem 0 .5rem; 
+}
+
+.card-price { 
+  font-size: .85rem; 
+  margin: 0; 
+}
+
+.not-found { 
+  padding: 4rem 1.5rem; 
+  text-align: center; 
+}
+
+@media (max-width: 800px) {
+  .info { 
+    grid-template-columns: 1fr; 
+    gap: 2rem; 
+  }
+  .thumbs { 
+    right: 12px; 
+    bottom: 64px; 
+  }
+  .buy { 
+    position: static; 
+  }
+}

@@ -1,0 +1,17 @@
+<section class="catalogo">
+  <nav class="tabs">
+    <a routerLink="/catalogo" class="tab" [class.tab--activa]="!categoriaActiva()">Todo</a>
+    @for (cat of categorias; track cat.slug) {
+      <a [routerLink]="['/catalogo', cat.slug]" class="tab"
+         [class.tab--activa]="categoriaActiva() === cat.slug">{{ cat.nombre }}</a>
+    }
+  </nav>
+
+  <div class="grid">
+    @for (p of productos(); track p.slug) {
+  <app-product-card [product]="p" />
+    } @empty {
+      <p class="vacio">Todavía no hay productos en esta categoría.</p>
+    }
+  </div>
+</section>

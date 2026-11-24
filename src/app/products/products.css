@@ -1,0 +1,51 @@
+:host { 
+    display: block; 
+}
+
+.catalogo {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 2rem var(--pad) 4rem;
+  min-height: 70vh;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.tab:hover { border-color: var(--pink); }
+
+.tab--activa {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--pink-ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
+  justify-content: center;
+  gap: 1.5rem 1rem;
+}
+
+.vacio {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+}

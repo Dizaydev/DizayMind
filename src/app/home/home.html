@@ -1,0 +1,71 @@
+<main id="inicio">
+  <section class="hero">
+    <h1 class="wordmark"><span>Dizay</span> <span>Mind</span></h1>
+    <p class="tagline">
+      Streetwear independiente inspirado en anime: la ropa que usarían los personajes, en versión moderna.
+    </p>
+  </section>
+
+  <!-- Cuadrícula de inicio. Cada ".ph" es un espacio para foto: se reemplaza por <img src="..." alt="..."> -->
+  <section class="bento" aria-label="Destacados">
+    <a class="tile tile-photo" routerLink="/drops">
+      <span class="ph">Foto del drop 01</span>
+    </a>
+    <a class="tile tile-photo" routerLink="/drops">
+      <span class="ph">Foto del drop 02</span>
+    </a>
+    <div class="tile tile-cta">
+      <p>Piezas limitadas, drop por drop.</p>
+      <a class="btn" routerLink="/drops">Ver el drop actual</a>
+    </div>
+    <div class="tile tile-logo">
+      <img class="logo-big" src="logo.png" alt="Logo de Dizay Mind">
+    </div>
+  </section>
+
+  <section class="products" id="drops" aria-labelledby="drops-title">
+  <div class="section-head">
+    <h2 id="drops-title">Lo nuevo</h2>
+  </div>
+
+  <ul class="track" #track>
+    @for (p of products; track p.slug) {
+      <li class="card">
+        <app-product-card [product]="p" />
+      </li>
+    }
+  </ul>
+  </section>
+
+  <section class="band" id="categorias" aria-labelledby="cat-title">
+    <h2 id="cat-title">Elige por categoría</h2>
+    <ul class="cat-list">
+      @for (c of categories; track c) {
+       <li><a [routerLink]="['/catalogo', c.toLowerCase()]">{{ c }}</a></li>
+       }
+    </ul>
+  </section>
+
+  <section class="newsletter" aria-labelledby="news-title">
+    <h2 id="news-title">Entérate primero de cada drop</h2>
+    <p>Déjanos tu correo y te avisamos cuando salga la próxima colección.</p>
+    <div class="news-form">
+      <label class="sr-only" for="email">Correo electrónico</label>
+      <input
+        #email
+        id="email"
+        type="email"
+        autocomplete="email"
+        placeholder="tucorreo@ejemplo.com"
+        (keyup.enter)="subscribe(email.value)"
+      >
+      <button type="button" class="btn" (click)="subscribe(email.value)">Suscribirme</button>
+    </div>
+    <p class="news-msg" role="status" aria-live="polite">
+      @switch (newsletter()) {
+        @case ('ok') { Listo, te avisaremos del próximo drop. }
+        @case ('error') { Revisa el correo: parece que le falta algo. }
+      }
+    </p>
+  </section>
+</main>
