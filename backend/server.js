@@ -5,7 +5,11 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
 const Product = require('./models/product.model');
+const User = require('./models/user.model');
+const authRoutes = require('./routes/auth.routes');
+const { requireAuth, requireAdmin } = require('./middleware/auth.middleware');
 
 const app = express();
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || 'http://localhost:4200')
@@ -23,6 +27,9 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
+
+app.use('/api/auth', authRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, db: mongoose.connection.readyState === 1 });
@@ -57,9 +64,67 @@ app.get('/api/products/:slug', async (req, res, next) => {
   }
 });
 
+function productInput(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    const error = new Error('El cuerpo debe ser un objeto JSON');
+    error.status = 400;
+    throw error;
+  }
+
+  // Solo se aceptan campos del modelo. Campos internos como _id, role o timestamps se ignoran.
+  const allowed = [
+    'slug', 'name', 'price', 'category', 'description', 'details',
+    'materials', 'variants', 'gallery', 'drop', 'active',
+  ];
+  return Object.fromEntries(
+    allowed.filter((key) => Object.hasOwn(body, key)).map((key) => [key, body[key]]),
+  );
+}
+
+app.post('/api/products', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const product = new Product(productInput(req.body));
+    await product.save();
+    return res.status(201).json(product);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.put('/api/products/:slug', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const slug = req.params.slug.trim().toLowerCase();
+    const product = await Product.findOne({ slug });
+    if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
+
+    product.set(productInput(req.body));
+    await product.save();
+    return res.json(product);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.delete('/api/products/:slug', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const slug = req.params.slug.trim().toLowerCase();
+    const product = await Product.findOneAndDelete({ slug });
+    if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
+    return res.status(204).end();
+  } catch (error) {
+    return next(error);
+  }
+});
+
 app.use((error, req, res, _next) => {
   if (error.message === 'Origen no permitido por CORS') {
     return res.status(403).json({ error: 'Origen no permitido' });
+  }
+  if (error.code === 11000) {
+    return res.status(409).json({ error: 'Ya existe un registro con esos datos' });
+  }
+  if (error.name === 'ValidationError' || error.name === 'CastError' || error.status === 400) {
+    return res.status(400).json({ error: 'Datos inválidos', details: error.message });
   }
   console.error(error);
   return res.status(500).json({ error: 'Error interno del servidor' });
@@ -69,9 +134,13 @@ async function start() {
   if (!process.env.MONGODB_URI) {
     throw new Error('Falta MONGODB_URI en backend/.env');
   }
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error('JWT_SECRET es obligatorio y debe tener al menos 32 caracteres');
+  }
   await mongoose.connect(process.env.MONGODB_URI);
   await Product.init();
-  console.log('MongoDB conectado; índices de productos listos');
+  await User.init();
+  console.log('MongoDB conectado; índices de productos y usuarios listos');
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, () => console.log(`API en http://localhost:${port}`));

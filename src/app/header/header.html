@@ -11,6 +11,21 @@
     </ul>
 
     <div class="nav-actions">
+      @if (auth.initialized()) {
+        @if (auth.user(); as user) {
+          <details class="account-menu">
+            <summary>{{ user.nombre }}</summary>
+            <div class="account-menu__panel">
+              @if (user.role === 'admin') {
+                <a routerLink="/admin/inventario">Inventario</a>
+              }
+              <button type="button" (click)="logout()">Cerrar sesión</button>
+            </div>
+          </details>
+        } @else {
+          <a class="account-signin" routerLink="/iniciar-sesion">Iniciar sesión</a>
+        }
+      }
       <button
         type="button"
         class="icon-btn"

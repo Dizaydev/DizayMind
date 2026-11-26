@@ -73,7 +73,76 @@
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
+}
+
+.account-signin,
+.account-menu summary {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.account-signin:hover,
+.account-menu summary:hover {
+  background: var(--surface-2);
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu summary {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  list-style: none;
+}
+
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu summary::after {
+  margin-left: 0.45rem;
+  color: var(--muted);
+  content: '⌄';
+}
+
+.account-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 180px;
+  gap: 0.25rem;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px -18px var(--pink-glow);
+}
+
+.account-menu__panel a,
+.account-menu__panel button {
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu__panel a:hover,
+.account-menu__panel button:hover {
+  background: var(--surface-2);
 }
 
 .cart-count {
