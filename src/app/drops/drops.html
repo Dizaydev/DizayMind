@@ -1,6 +1,9 @@
 <section class="drops">
   <h1>Drops</h1>
-  @for (g of grupos; track g.nombre) {
+  @if (loading() && !grupos().length) {
+    <p>Cargando productos…</p>
+  }
+  @for (g of grupos(); track g.nombre) {
     <article class="drop">
       <header class="drop__head">
         <h2>{{ g.nombre }}</h2>

@@ -1,9 +1,17 @@
 export interface Variant {
   color: string;
   hex: string;
+  images?: string[];
+  sizes: SizeStock[];
+}
+
+export interface SizeStock {
+  size: string;
+  stock: number;
 }
 
 export interface Product {
+  _id?: string;
   slug: string;
   name: string;
   price: number;
@@ -12,7 +20,9 @@ export interface Product {
   details: string[];
   materials: string;
   variants: Variant[];
-  sizes: string[];
   gallery: string[];
   drop: string;
+  active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }

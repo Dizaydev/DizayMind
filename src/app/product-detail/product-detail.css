@@ -238,3 +238,7 @@ summary {
     position: static; 
   }
 }
+.no-image {
+  color: #fff;
+  font-weight: 700;
+}

@@ -8,10 +8,14 @@
   </nav>
 
   <div class="grid">
-    @for (p of productos(); track p.slug) {
-  <app-product-card [product]="p" />
-    } @empty {
+    @if (loading() && !productos().length) {
+      <p class="vacio">Cargando productos…</p>
+    } @else {
+      @for (p of productos(); track p.slug) {
+        <app-product-card [product]="p" />
+      } @empty {
       <p class="vacio">Todavía no hay productos en esta categoría.</p>
+      }
     }
   </div>
 </section>

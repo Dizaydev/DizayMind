@@ -1,20 +1,24 @@
 @if (product(); as p) {
   <section class="hero">
-    <img
-      class="hero-img"
-      [src]="p.gallery[activeImage()]"
-      [alt]="p.name"
-      (error)="$any($event.target).style.display = 'none'"
-    />
+    @if (images().length) {
+      <img
+        class="hero-img"
+        [src]="images()[activeImage()]"
+        [alt]="p.name"
+        (error)="$any($event.target).style.display = 'none'"
+      />
+    } @else {
+      <p class="no-image">Sin imagen disponible</p>
+    }
 
     <div class="mini-bar">
       <span>{{ p.name }}</span>
       <span>MXN {{ p.price | number }}</span>
     </div>
   
-  @if (p.gallery.length > 1) {
+  @if (images().length > 1) {
     <div class="thumbs">
-      @for (img of p.gallery; track img; let i = $index) {
+      @for (img of images(); track img; let i = $index) {
         <button
           type="button"
           class="thumb"
@@ -36,7 +40,9 @@
       <h1>{{ p.name }}</h1>
       <p class="price">MXN {{ p.price | number }}</p>
 
-      <p class="label">Color: <strong>{{ p.variants[colorIdx()].color }}</strong></p>
+      @if (selectedVariant(); as variant) {
+        <p class="label">Color: <strong>{{ variant.color }}</strong></p>
+      }
       <div class="swatches">
         @for (v of p.variants; track v.color; let i = $index) {
           <button
@@ -45,20 +51,22 @@
             [class.active]="i === colorIdx()"
             [style.background]="v.hex"
             [attr.aria-label]="v.color"
-            (click)="colorIdx.set(i)"
+            (click)="selectVariant(i)"
           ></button>
         }
       </div>
 
       <p class="label">Talla</p>
       <div class="sizes">
-        @for (s of p.sizes; track s) {
+        @for (entry of availableSizes(); track entry.size) {
           <button
             type="button"
             class="size"
-            [class.active]="s === size()"
-            (click)="size.set(s)"
-          >{{ s }}</button>
+            [class.active]="entry.size === size()"
+            (click)="size.set(entry.size)"
+          >{{ entry.size }}</button>
+        } @empty {
+          <p class="hint">Esta variante está agotada.</p>
         }
       </div>
 
@@ -84,10 +92,10 @@
     </div>
 
     <aside class="buy">
-      <button type="button" class="add" [disabled]="!size()" (click)="addToBag()">
+      <button type="button" class="add" [disabled]="!selectedSizeAvailable()" (click)="addToBag()">
         Añadir a la bolsa
       </button>
-      @if (!size()) {
+      @if (!selectedSizeAvailable() && availableSizes().length) {
         <p class="hint">Elige una talla para continuar.</p>
       }
       @if (added()) {
@@ -103,7 +111,7 @@
       @for (r of related(); track r.slug) {
         <a class="card" [routerLink]="['/producto', r.slug]">
           <div class="card-img">
-            <img [src]="r.gallery[0]" [alt]="r.name" (error)="$any($event.target).style.display = 'none'" />
+            <img [src]="r.variants[0]?.images?.[0] || r.gallery[0]" [alt]="r.name" (error)="$any($event.target).style.display = 'none'" />
           </div>
           <p class="card-name">{{ r.name }}</p>
           <p class="card-price">MXN {{ r.price | number }}</p>
@@ -111,6 +119,8 @@
       }
     </div>
   </section>
+} @else if (loading()) {
+  <section class="not-found"><p>Cargando producto…</p></section>
 } @else {
   <section class="not-found">
     <h1>Producto no encontrado</h1>

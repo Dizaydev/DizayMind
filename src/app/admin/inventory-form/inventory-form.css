@@ -1,0 +1,231 @@
+.inventory-form {
+  padding-top: 1rem;
+}
+
+.form-heading,
+.legend-row,
+.variant-card > header,
+.sizes-heading,
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.form-heading {
+  margin-bottom: 1.25rem;
+}
+
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.form-heading p,
+label span,
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.form-heading > a,
+.form-actions > a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+legend {
+  padding: 0 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+label {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+input:not([type='checkbox']):not([type='color']),
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+textarea {
+  resize: vertical;
+}
+
+label small {
+  color: #b4235f;
+  font-weight: 500;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  align-self: end;
+  min-height: 42px;
+}
+
+.check-field input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pink);
+}
+
+.primary,
+.secondary {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--pink-ink);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.secondary {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.secondary.small {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.variant-card {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.variant-card > header {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.variant-fields .full-width {
+  grid-column: 1 / -1;
+}
+
+.color-input {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.color-input input[type='color'] {
+  width: 44px;
+  min-width: 44px;
+  height: 42px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.sizes-heading {
+  margin-top: 0.2rem;
+}
+
+.size-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(100px, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.text-danger {
+  padding: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: #b4235f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-size {
+  min-height: 42px;
+}
+
+.notice {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.notice ul {
+  margin-bottom: 0;
+}
+
+.error {
+  border-color: color-mix(in srgb, #b4235f 40%, var(--line));
+  color: #b4235f;
+}
+
+.form-actions {
+  justify-content: end;
+  padding-bottom: 1rem;
+}
+
+@media (max-width: 640px) {
+  .form-heading,
+  .legend-row {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .form-grid,
+  .size-row {
+    grid-template-columns: 1fr;
+  }
+
+  .remove-size {
+    justify-self: start;
+  }
+}

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../products/products.service';
 import { ProductCard } from '../product-card/product-card';
@@ -10,9 +10,15 @@ import { ProductCard } from '../product-card/product-card';
   styleUrl: './home.css',
 })
 export class Home {
-  protected readonly products = inject(ProductService).all();
+  private readonly productService = inject(ProductService);
+  protected readonly products = this.productService.products;
+  protected readonly visibleProducts = computed(() => this.products().slice(0, 6));
   protected readonly categories = ['Playeras', 'Sudaderas', 'Pantalones'];
   protected readonly newsletter = signal<'idle' | 'ok' | 'error'>('idle');
+
+  constructor() {
+    this.productService.loadProducts().subscribe();
+  }
 
   protected subscribe(email: string): void {
     const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());

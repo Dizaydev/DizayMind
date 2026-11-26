@@ -1,0 +1,171 @@
+<section class="inventory-form">
+  <header class="form-heading">
+    <div>
+      <h2>{{ editing() ? 'Editar producto' : 'Crear producto' }}</h2>
+      <p>Completa la información y el inventario de cada color.</p>
+    </div>
+    <a routerLink="/admin/inventario">Cancelar</a>
+  </header>
+
+  @if (loading()) {
+    <p class="notice">Cargando producto…</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <fieldset>
+        <legend>Información del producto</legend>
+        <div class="form-grid">
+          <label>
+            Slug
+            <input formControlName="slug" autocomplete="off" placeholder="playera-gris-claro">
+            @if (form.controls.slug.touched && form.controls.slug.invalid) {
+              <small>Usa minúsculas, números y guiones; sin espacios.</small>
+            }
+          </label>
+          <label>
+            Nombre
+            <input formControlName="name">
+            @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+              <small>El nombre es obligatorio.</small>
+            }
+          </label>
+          <label>
+            Precio (MXN)
+            <input type="number" min="0" step="0.01" formControlName="price">
+            @if (form.controls.price.touched && form.controls.price.invalid) {
+              <small>El precio debe ser cero o mayor.</small>
+            }
+          </label>
+          <label>
+            Categoría
+            <input formControlName="category" placeholder="Playeras">
+          </label>
+          <label>
+            Drop
+            <input formControlName="drop" placeholder="Drop 01">
+          </label>
+          <label class="check-field">
+            <input type="checkbox" formControlName="active">
+            Producto activo (visible en la tienda)
+          </label>
+        </div>
+        <label>
+          Descripción
+          <textarea rows="3" formControlName="description"></textarea>
+        </label>
+        <label>
+          Detalles <span>(un detalle por línea)</span>
+          <textarea rows="3" formControlName="details"></textarea>
+        </label>
+        <label>
+          Materiales y cuidado
+          <textarea rows="2" formControlName="materials"></textarea>
+        </label>
+        <label>
+          Galería general <span>(una ruta o URL por línea)</span>
+          <textarea rows="3" formControlName="gallery" placeholder="/products/playera.webp"></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <div class="legend-row">
+          <legend>Colores, imágenes y stock</legend>
+          <button type="button" class="secondary" (click)="addVariant()">+ Agregar color</button>
+        </div>
+
+        @for (variant of variants(); track $index; let variantIndex = $index) {
+          <section class="variant-card">
+            <header>
+              <h3>Color {{ variantIndex + 1 }}</h3>
+              <button type="button" class="text-danger" (click)="removeVariant(variantIndex)">Quitar color</button>
+            </header>
+            <div class="form-grid variant-fields">
+              <label>
+                Nombre del color
+                <input
+                  [value]="variant.color"
+                  (input)="updateVariant(variantIndex, 'color', $any($event.target).value)"
+                  placeholder="Gris claro"
+                >
+              </label>
+              <label>
+                Código de color
+                <div class="color-input">
+                  <input
+                    type="color"
+                    [value]="variant.hex"
+                    (input)="updateVariant(variantIndex, 'hex', $any($event.target).value)"
+                  >
+                  <input
+                    [value]="variant.hex"
+                    (input)="updateVariant(variantIndex, 'hex', $any($event.target).value)"
+                    placeholder="#cfcfcf"
+                  >
+                </div>
+              </label>
+              <label class="full-width">
+                Imágenes de esta variante <span>(una ruta o URL por línea)</span>
+                <textarea
+                  rows="2"
+                  [value]="variant.imagesText"
+                  (input)="updateVariant(variantIndex, 'imagesText', $any($event.target).value)"
+                  placeholder="/products/playera-gris.webp"
+                ></textarea>
+              </label>
+            </div>
+
+            <div class="sizes-heading">
+              <h4>Tallas y existencias</h4>
+              <button type="button" class="secondary small" (click)="addSize(variantIndex)">+ Agregar talla</button>
+            </div>
+            @for (entry of variant.sizes; track $index; let sizeIndex = $index) {
+              <div class="size-row">
+                <label>
+                  Talla
+                  <input
+                    [value]="entry.size"
+                    (input)="updateSizeName(variantIndex, sizeIndex, $any($event.target).value)"
+                    placeholder="M"
+                  >
+                </label>
+                <label>
+                  Stock
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="entry.stock ?? ''"
+                    (input)="updateStock(variantIndex, sizeIndex, $any($event.target).valueAsNumber)"
+                  >
+                </label>
+                <button type="button" class="text-danger remove-size" (click)="removeSize(variantIndex, sizeIndex)">
+                  Quitar
+                </button>
+              </div>
+            } @empty {
+              <p class="muted">Este color no tiene tallas.</p>
+            }
+          </section>
+        }
+      </fieldset>
+
+      @if (variantErrors().length) {
+        <div class="notice error" role="alert">
+          <strong>Revisa colores y tallas:</strong>
+          <ul>
+            @for (error of variantErrors(); track error) { <li>{{ error }}</li> }
+          </ul>
+        </div>
+      }
+      @if (errorMessage()) {
+        <p class="notice error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <footer class="form-actions">
+        <a routerLink="/admin/inventario">Cancelar</a>
+        <button class="primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Guardar producto' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

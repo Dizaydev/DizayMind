@@ -64,6 +64,16 @@ app.get('/api/products/:slug', async (req, res, next) => {
   }
 });
 
+// Administración: incluye productos activos e inactivos y requiere autorización del backend.
+app.get('/api/admin/products', requireAuth, requireAdmin, async (_req, res, next) => {
+  try {
+    const products = await Product.find({}).sort({ name: 1, slug: 1 }).lean();
+    return res.json(products);
+  } catch (error) {
+    return next(error);
+  }
+});
+
 function productInput(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     const error = new Error('El cuerpo debe ser un objeto JSON');
@@ -94,10 +104,24 @@ app.post('/api/products', requireAuth, requireAdmin, async (req, res, next) => {
 app.put('/api/products/:slug', requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const slug = req.params.slug.trim().toLowerCase();
+    const input = productInput(req.body);
+    const requiredFields = [
+      'slug', 'name', 'price', 'category', 'description', 'details',
+      'materials', 'variants', 'gallery', 'drop', 'active',
+    ];
+    const missingFields = requiredFields.filter((field) => !Object.hasOwn(input, field));
+    if (missingFields.length) {
+      return res.status(400).json({
+        error: 'El PUT requiere el producto completo',
+        details: `Faltan campos: ${missingFields.join(', ')}`,
+      });
+    }
+
     const product = await Product.findOne({ slug });
     if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
 
-    product.set(productInput(req.body));
+    product.set(input);
+    // save() ejecuta todos los validadores del esquema, incluidas las tallas y el stock.
     await product.save();
     return res.json(product);
   } catch (error) {

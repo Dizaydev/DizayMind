@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
-import { catchError, finalize, map, Observable, of, tap, throwError } from 'rxjs';
+import { catchError, finalize, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from '../api.config';
 
 export interface AuthUser {
@@ -34,6 +34,7 @@ export class AuthService {
   readonly user = signal<AuthUser | null>(null);
   readonly initialized = signal(false);
   private sessionVersion = 0;
+  private sessionRequest?: Observable<AuthUser | null>;
 
   constructor() {
     // En SSR no hay cookie del navegador que consultar; la sesión se carga al hidratar en cliente.
@@ -46,8 +47,11 @@ export class AuthService {
       return of(null);
     }
 
+    if (this.sessionRequest) return this.sessionRequest;
+
     const requestVersion = ++this.sessionVersion;
-    return this.http
+    let request!: Observable<AuthUser | null>;
+    request = this.http
       .get<AuthResponse>(`${this.base}/auth/me`, { withCredentials: true })
       .pipe(
         map((response) => response.user),
@@ -57,8 +61,12 @@ export class AuthService {
         }),
         finalize(() => {
           if (requestVersion === this.sessionVersion) this.initialized.set(true);
+          if (this.sessionRequest === request) this.sessionRequest = undefined;
         }),
+        shareReplay({ bufferSize: 1, refCount: false }),
       );
+    this.sessionRequest = request;
+    return request;
   }
 
   login(credentials: AuthCredentials): Observable<AuthUser> {
@@ -70,6 +78,7 @@ export class AuthService {
         map((response) => response.user),
         tap((user) => {
           this.sessionVersion++;
+          this.sessionRequest = undefined;
           this.user.set(user);
           this.initialized.set(true);
         }),
@@ -85,6 +94,7 @@ export class AuthService {
         map((response) => response.user),
         tap((user) => {
           this.sessionVersion++;
+          this.sessionRequest = undefined;
           this.user.set(user);
           this.initialized.set(true);
         }),
@@ -93,6 +103,7 @@ export class AuthService {
 
   logout(): Observable<void> {
     const requestVersion = ++this.sessionVersion;
+    this.sessionRequest = undefined;
     if (!this.isBrowser) {
       this.user.set(null);
       return of(void 0);

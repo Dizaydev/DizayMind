@@ -14,6 +14,7 @@ import { ProductCard } from '../product-card/product-card';
 export class Products {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
+  protected readonly loading = this.productService.loading;
 
   categorias = [
     { nombre: 'Playeras',   slug: 'playeras' },
@@ -26,9 +27,13 @@ export class Products {
     { initialValue: null }
   );
 
+  constructor() {
+    this.productService.loadProducts().subscribe();
+  }
+
   productos = computed(() => {
     const cat = this.categoriaActiva();
-    const todos = this.productService.all();
-    return cat ? todos.filter(p => p.category.toLowerCase() === cat) : todos;
+    const todos = this.productService.products();
+    return cat ? todos.filter(p => p.category.toLowerCase() === cat.toLowerCase()) : todos;
   });
 }

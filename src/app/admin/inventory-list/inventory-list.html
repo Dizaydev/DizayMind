@@ -1,0 +1,78 @@
+<section class="inventory">
+  <header class="inventory-toolbar">
+    <div>
+      <h2>Productos</h2>
+      <p>Stock por color y talla, incluyendo productos inactivos.</p>
+    </div>
+    <a class="primary" routerLink="/admin/inventario/nuevo">+ Nuevo producto</a>
+  </header>
+
+  <div class="filters">
+    <label>
+      <span>Buscar</span>
+      <input
+        type="search"
+        placeholder="Nombre o slug"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      >
+    </label>
+    <label>
+      <span>Categoría</span>
+      <select [value]="category()" (change)="category.set($any($event.target).value)">
+        <option value="">Todas las categorías</option>
+        @for (item of categories(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (inventory.error()) {
+    <p class="notice error" role="alert">{{ inventory.error() }}</p>
+  } @else if (inventory.loading() && !inventory.products().length) {
+    <p class="notice">Cargando inventario…</p>
+  } @else if (!filteredProducts().length) {
+    <p class="notice">No se encontraron productos con esos filtros.</p>
+  } @else {
+    <div class="product-list">
+      @for (product of filteredProducts(); track product.slug) {
+        <article class="product">
+          <div class="product__heading">
+            <div>
+              <div class="name-row">
+                <h3>{{ product.name }}</h3>
+                @if (!product.active) {
+                  <span class="status inactive">Inactivo</span>
+                } @else {
+                  <span class="status active">Activo</span>
+                }
+              </div>
+              <p class="meta">{{ product.slug }} · {{ product.category }} · {{ product.drop }}</p>
+            </div>
+            <div class="product__actions">
+              <strong>{{ totalStock(product) }} <span>unidades</span></strong>
+              <a [routerLink]="['/admin/inventario', product.slug, 'editar']">Editar</a>
+              <button type="button" class="danger" (click)="deleteProduct(product)">Eliminar</button>
+            </div>
+          </div>
+
+          <div class="variants">
+            @for (variant of product.variants; track variant.color) {
+              <section class="variant">
+                <h4><span class="swatch" [style.background]="variant.hex"></span>{{ variant.color }}</h4>
+                <ul>
+                  @for (entry of variant.sizes; track entry.size) {
+                    <li><span>{{ entry.size }}</span><strong>{{ entry.stock }}</strong></li>
+                  } @empty {
+                    <li class="empty">Sin tallas</li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
