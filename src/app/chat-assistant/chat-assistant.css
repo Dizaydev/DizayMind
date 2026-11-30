@@ -1,0 +1,16 @@
+:host { --chat-pink: #e85a91; }
+.launcher { position: fixed; z-index: 1000; right: 22px; bottom: 22px; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--chat-pink); color: white; font-size: 25px; box-shadow: 0 4px 18px #0003; cursor: pointer; }
+.chat-panel { position: fixed; z-index: 1000; right: 22px; bottom: 22px; width: 320px; height: 420px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ddd; border-radius: 14px; background: #fff; color: #222; box-shadow: 0 8px 30px #0003; font: 14px Arial, sans-serif; }
+header { display:flex; justify-content:space-between; align-items:center; padding: 13px 15px; background: var(--chat-pink); color:white; }
+header div { display:grid; gap:3px; } header small { opacity:.9; } header button { border:0; background:none; color:white; font-size:24px; cursor:pointer; }
+.messages { flex:1; overflow:auto; padding: 10px 12px; }
+.messages p { width:fit-content; max-width:85%; margin:7px 0; padding:9px 11px; border-radius:12px; background:#f0f0f0; line-height:1.4; }
+.messages p.user { margin-left:auto; background:#fce3ed; } .messages .typing { color:#777; font-style:italic; }
+.suggestions { display:flex; gap:5px; overflow-x:auto; padding:6px 8px; }
+.suggestions button { flex:none; border:1px solid var(--chat-pink); border-radius:14px; background:transparent; color:#a42f60; padding:5px 8px; font-size:11px; cursor:pointer; }
+form { display:flex; gap:6px; padding:9px; border-top:1px solid #eee; } input { min-width:0; flex:1; border:1px solid #ccc; border-radius:18px; padding:9px 11px; } form button { border:0; border-radius:18px; padding:0 12px; background:var(--chat-pink); color:white; cursor:pointer; } form button:disabled { opacity:.5; }
+:host-context([data-theme='dark']) .chat-panel { background:#242424; color:#f4f4f4; border-color:#484848; }
+:host-context([data-theme='dark']) .messages p { background:#393939; }
+:host-context([data-theme='dark']) .messages p.user { background:#67354a; }
+:host-context([data-theme='dark']) form { border-color:#484848; }
+@media (max-width: 480px) { .chat-panel { right:10px; bottom:10px; width:calc(100vw - 20px); height:min(420px, calc(100dvh - 20px)); } .launcher { right:16px; bottom:16px; } }

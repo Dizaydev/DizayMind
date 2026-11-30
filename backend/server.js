@@ -7,6 +7,9 @@ const mongoose = require('mongoose');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const Product = require('./models/product.model');
+const Promo = require('./models/promo.model');
+const rateLimit = require('express-rate-limit');
+const { callLLM } = require('./services/llm.service');
 const User = require('./models/user.model');
 const authRoutes = require('./routes/auth.routes');
 const { requireAuth, requireAdmin } = require('./middleware/auth.middleware');
@@ -30,6 +33,53 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 app.use('/api/auth', authRoutes);
+
+const chatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Has enviado muchos mensajes. Espera un minuto y vuelve a intentarlo.' },
+});
+
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  if (!message || message.length > 300) {
+    return res.status(400).json({ error: 'Escribe un mensaje de máximo 300 caracteres.' });
+  }
+  try {
+    const now = new Date();
+    const [products, promos] = await Promise.all([
+      Product.find({ active: true }).select('name category price variants.color variants.sizes.size variants.sizes.stock').lean(),
+      Promo.find({ activa: true, fechaInicio: { $lte: now }, fechaFin: { $gte: now } })
+        .select('titulo descripcion fechaInicio fechaFin').lean(),
+    ]);
+    const context = JSON.stringify({
+      productos: products.map(({ name, category, price, variants }) => ({
+        nombre: name, categoria: category, precio: price,
+        variantes: variants.map(({ color, sizes }) => ({
+          color, tallas: sizes.map(({ size, stock }) => ({ talla: size, stockDisponible: stock })),
+        })),
+      })),
+      promociones: promos.map(({ titulo, descripcion, fechaInicio, fechaFin }) => ({ titulo, descripcion, fechaInicio, fechaFin })),
+    });
+    const history = Array.isArray(req.body.history) ? req.body.history.slice(-6)
+      .filter((item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+      .map((item) => ({ role: item.role, content: item.content.slice(0, 1000) })) : [];
+    const reply = await callLLM([
+      {
+        role: 'system',
+        content: `Eres el asistente de compras de Dizay Mind, marca de ropa streetwear con drops inspirados en anime. Ayudas con tallas y promos; no inventes productos, precios, tallas ni promos; usa solo el contexto dado; responde corto (máximo 3 oraciones) y en español, tono amigable streetwear. Responde siempre en texto plano, sin markdown, sin asteriscos ni listas con símbolos. Si no sabes algo, dilo. Para recomendar talla pide altura, peso y preferencia holgada o ajustada; la recomendación es orientativa. No solicites datos personales. Contexto actual de catálogo y promos: ${context}`,
+      },
+      ...history,
+      { role: 'user', content: message },
+    ]);
+    return res.json({ reply });
+  } catch (error) {
+    console.error('Fallo en /api/chat:', error.message);
+    return res.status(503).json({ error: 'Uy, ahora no puedo responder. Inténtalo de nuevo en un momento.' });
+  }
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, db: mongoose.connection.readyState === 1 });
@@ -164,6 +214,7 @@ async function start() {
   await mongoose.connect(process.env.MONGODB_URI);
   await Product.init();
   await User.init();
+  await Promo.init();
   console.log('MongoDB conectado; índices de productos y usuarios listos');
 
   const port = Number(process.env.PORT) || 3000;

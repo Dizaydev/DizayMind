@@ -1,0 +1,23 @@
+@if (!open()) {
+  <button class="launcher" type="button" aria-label="Abrir asistente de compras" (click)="open.set(true)">✦</button>
+} @else {
+  <section class="chat-panel" aria-label="Asistente de compras">
+    <header><div><strong>Dizay Mind</strong><small>Asistente de compras IA</small></div>
+      <button type="button" aria-label="Minimizar chat" (click)="open.set(false)">−</button></header>
+    <div class="messages" aria-live="polite">
+      @for (message of messages(); track $index) {
+        <p [class.user]="message.role === 'user'">{{ message.content }}</p>
+      }
+      @if (typing()) { <p class="typing">Escribiendo...</p> }
+    </div>
+    <div class="suggestions">
+      @for (suggestion of suggestions; track suggestion) {
+        <button type="button" (click)="send(suggestion)">{{ suggestion }}</button>
+      }
+    </div>
+    <form (ngSubmit)="send()">
+      <input name="message" [(ngModel)]="draft" maxlength="300" placeholder="Escribe tu duda..." aria-label="Tu mensaje">
+      <button type="submit" [disabled]="typing() || !draft.trim()">Enviar</button>
+    </form>
+  </section>
+}
