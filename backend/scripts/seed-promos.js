@@ -3,7 +3,22 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const mongoose = require('mongoose');
 const Promo = require('../models/promo.model');
 
+const now = new Date();
 const promos = [
+  {
+    titulo: 'Dizay Mind: promo de evaluación vigente',
+    descripcion: 'Envío gratis en compras desde $1,000 MXN.',
+    activa: true,
+    fechaInicio: new Date(now.getTime() - 24 * 60 * 60 * 1000),
+    fechaFin: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+  },
+  {
+    titulo: 'Promo de evaluación vencida',
+    descripcion: 'Esta promoción vencida no debe aparecer en el chat.',
+    activa: true,
+    fechaInicio: new Date('2025-01-01T00:00:00.000Z'),
+    fechaFin: new Date('2025-02-01T00:00:00.000Z'),
+  },
   {
     titulo: 'Drop 01: envío gratis',
     descripcion: 'Envío gratis en compras a partir de $1,500 MXN.',

@@ -7,6 +7,7 @@
     "start": "node server.js",
     "seed:productos": "node scripts/seed-productos.js",
     "seed:promos": "node scripts/seed-promos.js",
+    "eval:chat": "node scripts/eval-chat.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
